@@ -2,7 +2,7 @@
 
 A local AI service desk with ticket triage, retrieval from an operational knowledge base and human review before response approval. Built by [Thierry Azevedo](https://github.com/ThierryDev499).
 
-![Support inbox with real local analysis](docs/workspace.png)
+![Support inbox with real local analysis](docs/workspace.jpg)
 
 ## Problem
 
@@ -82,7 +82,7 @@ python -m pytest -q
 docker compose up --build
 ```
 
-Tests cover classification/review transitions, editing approval text, filters, validation, unavailable models, invalid citations and browser assets. Tests replace the model boundary with a deterministic fixture; live model verification is separate. GitHub Actions runs the test suite. [Verification notes](docs/verification.md) and [mobile screenshot](docs/mobile.png).
+Tests cover classification/review transitions, editing approval text, filters, validation, unavailable models, invalid citations and browser assets. Tests replace the model boundary with a deterministic fixture; live model verification is separate. GitHub Actions runs the test suite. [Verification notes](docs/verification.md) and [mobile screenshot](docs/mobile.jpg).
 
 Docker uses a non-root account, a named data volume and localhost port binding. Ollama runs on the host. On Linux it must be reachable from the Docker bridge. Local Docker execution was not verified while Docker Engine was unavailable.
 
