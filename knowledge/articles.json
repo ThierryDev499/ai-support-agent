@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "category": "password",
+    "title": "Redefinicao de senha",
+    "content": "No Atlas Desk ficticio, use Esqueci minha senha na tela de entrada. O link expira em 30 minutos. Verifique spam e solicite um novo link se expirado. Nunca solicite a senha atual do cliente."
+  },
+  {
+    "id": 2,
+    "category": "access",
+    "title": "Acesso e permissoes",
+    "content": "O administrador da organizacao pode convidar usuarios e revisar seus perfis. Para acesso negado, confirme organizacao e perfil atribuido. Nunca contorne permissoes ou compartilhe credenciais."
+  },
+  {
+    "id": 3,
+    "category": "system",
+    "title": "Indisponibilidade do sistema",
+    "content": "Em falha que afeta toda a equipe, registre horario, mensagem de erro e identificador da requisicao. Escale ao responsavel por incidentes. Nao prometa um prazo de recuperacao sem confirmacao da operacao."
+  },
+  {
+    "id": 4,
+    "category": "billing",
+    "title": "Cobranca duplicada",
+    "content": "Para revisar uma cobranca, solicite o numero da fatura e a data do pagamento. Nao solicite dados completos de cartao. Encaminhe possivel duplicidade para analise financeira. Reembolso depende de confirmacao e nao deve ser prometido."
+  },
+  {
+    "id": 5,
+    "category": "integration",
+    "title": "Falhas de integracao",
+    "content": "Verifique o identificador da integracao, ultimo horario de sincronizacao e codigo HTTP. Para timeout, use tentativas limitadas com backoff. Operacoes de escrita devem usar chave de idempotencia para evitar duplicidade."
+  },
+  {
+    "id": 6,
+    "category": "api",
+    "title": "API: autenticacao e limites",
+    "content": "HTTP 401 indica token ausente, invalido ou expirado. Revise o token no gerenciador seguro, sem envia-lo no chamado. HTTP 429 indica limite excedido: respeite Retry-After e reduza concorrencia. Nunca publique tokens em logs."
+  },
+  {
+    "id": 7,
+    "category": "registration",
+    "title": "Atualizacao de cadastro",
+    "content": "Usuarios podem corrigir nome e telefone em Configuracoes, Perfil. Alteracao do e-mail exige verificacao do novo endereco. Alteracao de dados da organizacao precisa ser feita por um administrador autorizado."
+  }
+]
