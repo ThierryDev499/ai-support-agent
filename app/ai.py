@@ -16,21 +16,42 @@ class LocalAI:
             with httpx.Client(timeout=180, trust_env=False) as client:
                 response = client.post(self.url + path, json=payload)
                 response.raise_for_status()
-                return response.json()
-        except (httpx.HTTPError, ValueError) as exc:
+        except httpx.HTTPError as exc:
             raise HTTPException(503, 'Modelo local indisponivel. Verifique o Ollama e os modelos configurados.') from exc
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise HTTPException(502, 'O modelo retornou uma resposta JSON invalida.') from exc
 
     def embed(self, texts, query=False):
         prefix = 'search_query: ' if query else 'search_document: '
-        result = self.request('/api/embed', {
+        response = self.request('/api/embed', {
             'model': self.embed_model, 'input': [prefix + t for t in texts], 'truncate': False,
-        }).get('embeddings', [])
-        vectors = np.asarray(result, dtype=float)
-        if vectors.ndim != 2 or len(vectors) != len(texts) or not np.isfinite(vectors).all():
-            raise HTTPException(502, 'Embeddings invalidos retornados pelo modelo.')
-        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
-        if np.any(norms == 0):
+        })
+        error = 'Embeddings invalidos retornados pelo modelo.'
+        result = response.get('embeddings') if isinstance(response, dict) else None
+        if not isinstance(result, list) or not result or len(result) != len(texts):
+            raise HTTPException(502, error)
+        if any(not isinstance(row, list) or not row for row in result):
+            raise HTTPException(502, error)
+        if any(len(row) != len(result[0]) or any(type(value) not in (int, float) for value in row)
+               for row in result):
+            raise HTTPException(502, error)
+        try:
+            vectors = np.asarray(result, dtype=float)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise HTTPException(502, error) from exc
+        if not np.isfinite(vectors).all():
+            raise HTTPException(502, error)
+        scales = np.max(np.abs(vectors), axis=1, keepdims=True)
+        if np.any(scales == 0):
             raise HTTPException(502, 'Embedding vazio retornado pelo modelo.')
+        # Keep the norm calculation away from overflow and subnormal rounding.
+        with np.errstate(under='ignore'):
+            vectors = vectors / scales
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        if not np.isfinite(norms).all():
+            raise HTTPException(502, error)
         return (vectors / norms).tolist()
 
     def chat(self, system, text, schema=None):
@@ -41,7 +62,11 @@ class LocalAI:
         }
         if schema:
             payload['format'] = schema
-        result = self.request('/api/chat', payload).get('message', {}).get('content', '').strip()
+        response = self.request('/api/chat', payload)
+        message = response.get('message') if isinstance(response, dict) else None
+        if not isinstance(message, dict) or not isinstance(message.get('content'), str):
+            raise HTTPException(502, 'Formato de resposta invalido retornado pelo modelo.')
+        result = message['content'].strip()
         if not result:
             raise HTTPException(502, 'O modelo retornou uma resposta vazia.')
         return result

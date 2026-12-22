@@ -49,6 +49,8 @@ Open http://127.0.0.1:8103, load the sample and select **Analyze with local AI**
 
 `.env.example` documents `OLLAMA_URL`, `CHAT_MODEL`, `EMBED_MODEL` and `DATA_DIR`. Default inference uses loopback, no API key or paid API. Model downloads require internet. An unavailable model returns 503 and preserves the ticket for retry; there is no fake AI fallback.
 
+Malformed provider JSON, embedding batches or chat payloads return 502 instead of an internal server error. Failed analysis preserves the ticket's saved fields, previous analysis, reviewed reply and audit history. Valid article embeddings cached before a later failure remain reusable; the cache is separate from ticket approval.
+
 ## REST API
 
 | Method   | Route                       | Purpose                                     |
@@ -82,7 +84,7 @@ python -m pytest -q
 docker compose up --build
 ```
 
-Tests cover classification/review transitions, editing approval text, filters, validation, unavailable models, invalid citations and browser assets. Tests replace the model boundary with a deterministic fixture; live model verification is separate. GitHub Actions runs the test suite. [Verification notes](docs/verification.md) and [mobile screenshot](docs/mobile.jpg).
+Tests cover classification/review transitions, editing approval text, filters, validation, unavailable models, invalid citations, malformed provider responses, stable embedding normalization and browser assets. Provider-boundary regressions exercise the real embedding/chat methods with synthetic responses and an HTTP mock transport; live model verification is separate. GitHub Actions runs the test suite. [Verification notes](docs/verification.md) and [mobile screenshot](docs/mobile.jpg).
 
 Docker uses a non-root account, a named data volume and localhost port binding. Ollama runs on the host. On Linux it must be reachable from the Docker bridge. Local Docker execution was not verified while Docker Engine was unavailable.
 
